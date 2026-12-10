@@ -1,5 +1,5 @@
-const versionOrder = ["Version 1", "Version 2", "Version 3"];
-const folderOrder = ["Perceptron", "MLP", "Data Exploration", "ANN", "CNN"];
+const versionOrder = ["Version 1", "Version 2", "Version 3", "Version 4"];
+const folderOrder = ["Perceptron", "MLP", "Data Exploration", "ANN", "CNN", "RNN"];
 let versions = {};
 let selectedProgram = null;
 let sourceRequest = 0;
