@@ -22,4 +22,4 @@ The local dashboard shows the selected version's files on the left, source code 
 
 `Version 2/` through `Version 4/` each contain their own `_vision_runner.py`, so the files in a version can run together. Version 4 recurrent models read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series examples.
 
-The dataset and virtual environment are not included in the repository. Pretrained CNN weights are optional and may require an internet connection on first use.
+The dataset ZIP contains 40,000 JPG images: 20,000 Negative and 20,000 Positive. In the laptop project, it is extracted under `Data/raw/`; the dashboard detects this path automatically. The `Data/` folder is ignored by Git, so dataset images are not copied to GitHub. If you clone this repository on another computer, download the dataset archive and extract it so `Data/raw/Negative/` and `Data/raw/Positive/` exist. The virtual environment is also not included. Pretrained CNN weights are optional and may require an internet connection on first use.
