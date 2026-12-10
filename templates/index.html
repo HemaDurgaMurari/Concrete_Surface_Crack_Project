@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concrete Surface Crack Project - Versions 1, 2 and 3</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CC</div>
+        <div><div class="brand-name">Deep Learning Lab</div><div class="brand-subtitle">Concrete Crack Models</div></div>
+      </div>
+      <div class="sidebar-label">PROJECT</div>
+      <div class="project-row"><span class="folder-icon">▣</span><span id="project-name">Project</span></div>
+      <div class="sidebar-label programs-label">PROGRAMS</div>
+      <nav id="program-tree" class="program-tree"></nav>
+      <div class="sidebar-footer"><span class="local-dot"></span><span>Runs locally on this computer</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Project</span><span class="crumb-sep">/</span><strong id="breadcrumb">Perceptron / OR.py</strong></div>
+        <div class="local-badge"><span class="local-dot"></span>LOCAL WORKSPACE</div>
+      </header>
+      <div class="content">
+        <section class="intro">
+          <div class="eyebrow" id="program-eyebrow">VERSION 1 • PERCEPTRON</div>
+          <h1 id="program-title">OR Perceptron</h1>
+          <p id="program-description">Choose a program from the project folders.</p>
+        </section>
+        <section class="source-card">
+          <div class="source-header">
+            <div><h2>Selected program source</h2><p id="source-path">Choose a program to view its code.</p></div>
+            <button id="copy-source" class="copy-button" type="button">Copy code</button>
+          </div>
+          <pre class="source-code"><code id="source-code">Select a file on the left to display its full source here.</code></pre>
+        </section>
+        <section class="config-card">
+          <div class="section-head">
+            <div><h2>Run settings</h2><p id="settings-description">Dataset and training controls for the selected example.</p></div>
+            <div id="data-requirement" class="requirement-pill">DATA NOT REQUIRED</div>
+          </div>
+          <label class="field-label" for="data-dir">Dataset folder</label>
+          <div class="path-row">
+            <input id="data-dir" type="text" placeholder="Folder containing Negative and Positive">
+            <span class="path-hint">Select the folder that directly contains both class folders.</span>
+          </div>
+          <div class="setting-grid">
+            <label class="setting"><span>Epochs</span><input id="epochs" type="number" min="1" max="10000" value="5"></label>
+            <label class="setting"><span>Images per class</span><input id="max-per-class" type="number" min="1" max="20000" value="1000"><small>1,000 each = 5% of this dataset</small></label>
+            <label class="setting"><span>Batch size</span><input id="batch-size" type="number" min="1" max="256" value="32"></label>
+            <label class="check-setting"><input id="pretrained" type="checkbox"><span><strong>Pretrained weights</strong><small>Downloads weights for ResNet/EfficientNet/ConvNeXt</small></span></label>
+          </div>
+          <div class="run-row">
+            <button id="run-button" class="run-button"><span class="play-icon">▶</span> Run selected program</button>
+            <span id="run-hint" class="run-hint">Choose a program from the left panel.</span>
+          </div>
+        </section>
+        <section class="output-card">
+          <div class="output-header">
+            <div><h2>Program output</h2><p id="output-subtitle">Console text and graphs will appear here.</p></div>
+            <div id="status-pill" class="status-pill idle"><span class="status-dot"></span><span id="status-text">READY</span></div>
+          </div>
+          <pre id="console-output" class="console-output">Select a program on the left, then click Run selected program.</pre>
+          <div id="artifacts" class="artifacts"></div>
+        </section>
+        <footer class="page-note">Educational project demo only. Predictions are not a structural safety inspection.</footer>
+      </div>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
