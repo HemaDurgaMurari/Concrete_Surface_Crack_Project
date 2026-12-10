@@ -1,4 +1,4 @@
-"""Local dashboard for the three independent Concrete Crack project versions."""
+"""Local dashboard for the four project versions."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -48,15 +48,7 @@ for version in ("Version 2", "Version 3"):
                 description="Counts Negative/Positive images and plots example dataset images.")
     add_program(version, "ANN", "ann_crack.py", "ANN/ann_crack.py",
                 needs_data=True, epochs=5, shared_runner=True,
-                description="Trains an ANN/MLP crack classifier with step hidden activations.")
-
-for model_name, description in (
-    ("RNN", "Uses each image row as a sequence to classify concrete cracks with a simple RNN."),
-    ("LSTM", "Uses LSTM memory gates across image rows for concrete-crack classification."),
-    ("GRU", "Uses GRU update and reset gates across image rows for concrete-crack classification."),
-):
-    add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
-                needs_data=True, epochs=5, shared_runner=True, description=description)
+                description="Trains a fully-connected ANN crack classifier with ReLU hidden layers.")
 
 for filename, folder_name, description in (
     ("resnet.py", "resnet", "Trains ResNet-18 for concrete-crack classification."),
@@ -66,6 +58,37 @@ for filename, folder_name, description in (
     add_program("Version 3", "CNN", filename, f"CNN/{filename}",
                 needs_data=True, epochs=5, shared_runner=True, description=description)
 
+
+for version in ("Version 4",):
+    add_program(version, "Perceptron", "OR.py", "Perceptron/OR.py",
+                epochs=30, description="Single-layer perceptron learns the OR truth table.")
+    add_program(version, "Perceptron", "AND.py", "Perceptron/AND.py",
+                epochs=30, description="Single-layer perceptron learns the AND truth table.")
+    add_program(version, "MLP", "XOR.py", "MLP/XOR.py",
+                epochs=3000, description="A multilayer perceptron learns XOR.")
+    add_program(version, "Data Exploration", "data_exploration.py",
+                "Data Exploration/data_exploration.py", needs_data=True, epochs=1,
+                description="Counts Negative/Positive images and plots sample images.")
+    add_program(version, "ANN", "ann_crack.py", "ANN/ann_crack.py",
+                needs_data=True, epochs=5, shared_runner=True,
+                description="Trains a fully-connected ANN crack classifier.")
+
+for filename, folder_name, description in (
+    ("resnet.py", "resnet", "Trains ResNet-18 for concrete-crack classification."),
+    ("efficientnet.py", "efficientnet", "Trains EfficientNet-B0 for concrete-crack classification."),
+    ("convnext.py", "convnext", "Trains ConvNeXt-Tiny for concrete-crack classification."),
+):
+    for version in ("Version 3", "Version 4"):
+        add_program(version, "CNN", filename, f"CNN/{filename}",
+                    needs_data=True, epochs=5, shared_runner=True, description=description)
+
+for model_name, description in (
+    ("RNN", "Uses image rows as a sequence with a simple RNN."),
+    ("LSTM", "Uses LSTM memory gates across image rows."),
+    ("GRU", "Uses GRU update/reset gates across image rows."),
+):
+    add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
+                needs_data=True, epochs=5, shared_runner=True, description=description)
 
 def has_classes(path):
     path = Path(path)
