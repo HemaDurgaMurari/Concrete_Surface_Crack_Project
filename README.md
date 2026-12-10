@@ -1,29 +1,25 @@
-# Concrete Surface Crack Project - Versioned Deep Learning Demos
+# Concrete Surface Crack Project
 
-This project contains four independent, cumulative versions. Version 2 repeats Version 1's programs and adds dataset exploration and ANN. Version 3 repeats the Version 1 and Version 2 programs and adds ResNet-18, EfficientNet-B0 and ConvNeXt-Tiny. Version 4 adds simple RNN, LSTM and GRU image-sequence classifiers for concrete cracks.
+This repository preserves four versions for learning and comparison. Version 4 is the complete, standalone version: it includes the earlier perceptron, XOR, data exploration, ANN, and CNN programs, and adds RNN, LSTM, and GRU. The laptop copy can keep only `Version 4/`; GitHub retains `Version 1/` through `Version 4/`.
 
-## Folder map
+## Version folders
 
-- `Version 1/Perceptron/` — OR and AND single-layer perceptrons
-- `Version 1/MLP/` — XOR multilayer perceptron
-- `Version 2/` — the same Perceptron and MLP demos, plus `Data Exploration/` and `ANN/`
-- `Version 3/` — the Version 2 set, plus `CNN/` with ResNet, EfficientNet and ConvNeXt
-- `Version 4/RNN/` — simple RNN, LSTM and GRU classifiers using image rows as sequences
+- `Version 1/`: Perceptron OR/AND and MLP XOR logic demonstrations.
+- `Version 2/`: Version 1 examples, data exploration, and an ANN crack classifier.
+- `Version 3/`: Version 2 examples plus ResNet-18, EfficientNet-B0, and ConvNeXt-Tiny.
+- `Version 4/`: all those programs in one version, plus RNN, LSTM, and GRU.
 
-The dashboard on the left lists each version and its subfolders. Select a Python file to see its source code. Click **Run selected program** to show console output and generated graphs below. ANN and CNN source views include their shared model/training implementation as well.
+The local dashboard shows the selected version's files on the left, source code on the right, and run output and graphs below.
 
 ## Run in PyCharm
 
-1. Open this folder as a PyCharm project.
-2. In PyCharm's terminal, create the project environment once: `py -3.14 -m venv .venv`.
-3. In PyCharm Settings, set the interpreter to the project's `.venv` folder.
-4. Install packages in the PyCharm terminal: `python -m pip install -r requirements.txt`.
-5. Right-click `dashboard.py` and choose **Run 'dashboard'**.
-6. The Run window prints the dashboard URL. Open `http://127.0.0.1:8767/` in a browser.
-7. Keep the Run window open while using the dashboard. Press **Ctrl+C** in the terminal to stop it.
+1. Open the project folder in PyCharm and select its `.venv` Python interpreter.
+2. Install dependencies with `python -m pip install -r requirements.txt`.
+3. Run `dashboard.py` and open `http://127.0.0.1:8767/`.
+4. Select a program from the left menu. OR, AND, and XOR do not need images.
+5. For data exploration, ANN, CNN, RNN, LSTM, and GRU, select the extracted dataset root. It must directly contain `Negative/` and `Positive/` folders.
+6. Click Run. Console output, metrics, and graphs appear on the page.
 
-OR, AND and XOR do not need the concrete image dataset. Version 2 Data Exploration/ANN and Version 3 ANN/CNN and Version 4 RNN/LSTM/GRU need a folder that directly contains `Negative/` and `Positive/`. Choose that folder in the dashboard. The default sample limit is 1,000 images per class; adjust it for a smaller run. Pretrained CNN weights are optional and off by default.
+`Version 2/` through `Version 4/` each contain their own `_vision_runner.py`, so the files in a version can run together. Version 4 recurrent models read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series examples.
 
-## Models
-
-Perceptron and MLP examples use small logic-gate datasets for teaching. ANN and CNN models classify concrete surface images. Evaluation reports and graphs are shown in the output panel. The CNN options use the PyTorch/Torchvision ResNet-18, EfficientNet-B0 and ConvNeXt-Tiny implementations.
+The dataset and virtual environment are not included in the repository. Pretrained CNN weights are optional and may require an internet connection on first use.
