@@ -1,0 +1,11 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.py[cod]
+dashboard_runs/
+runs/
+Data/
+data/
+*.pt
+*.pth
