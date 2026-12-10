@@ -50,6 +50,14 @@ for version in ("Version 2", "Version 3"):
                 needs_data=True, epochs=5, shared_runner=True,
                 description="Trains an ANN/MLP crack classifier with step hidden activations.")
 
+for model_name, description in (
+    ("RNN", "Uses each image row as a sequence to classify concrete cracks with a simple RNN."),
+    ("LSTM", "Uses LSTM memory gates across image rows for concrete-crack classification."),
+    ("GRU", "Uses GRU update and reset gates across image rows for concrete-crack classification."),
+):
+    add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
+                needs_data=True, epochs=5, shared_runner=True, description=description)
+
 for filename, folder_name, description in (
     ("resnet.py", "resnet", "Trains ResNet-18 for concrete-crack classification."),
     ("efficientnet.py", "efficientnet", "Trains EfficientNet-B0 for concrete-crack classification."),
