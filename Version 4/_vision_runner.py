@@ -1,4 +1,4 @@
-"""Shared image-classification training used by the ANN/CNN model files."""
+"""Shared image-classification training used by the ANN, CNN, and RNN model files."""
 # This file keeps the common dataset and training steps in one place.
 import json
 import os
@@ -313,3 +313,4 @@ def run_model(kind):
     print(classification_report(actual, predicted, target_names=["No crack", "Crack"], zero_division=0))
     print(f"Test accuracy: {metrics['test_accuracy']:.4f}")
     print(f"RESULT_DIR={out_dir}")
+
