@@ -13,7 +13,7 @@ async function initialize() {
   versions = config.versions;
   if (config.data_dir) byId("data-dir").value = config.data_dir;
   renderProgramTree();
-  const first = versions["Version 1"]?.Perceptron?.[0];
+  const first = versions["Version 4"]?.Perceptron?.[0] || versions["Version 1"]?.Perceptron?.[0];
   if (first) selectProgram(first);
 }
 
