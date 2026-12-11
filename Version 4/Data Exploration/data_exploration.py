@@ -9,10 +9,18 @@ from PIL import Image
 
 
 def main():
-    # Read the dataset location entered on the dashboard.
-    data_dir = Path(os.environ.get("CRACK_DATA_DIR", ""))
-    if not data_dir.is_dir():
-        raise SystemExit("Choose the extracted dataset folder in the dashboard.")
+    # Use the dashboard path, or find the project's Data/raw folder for direct runs.
+    data_dir_text = os.environ.get("CRACK_DATA_DIR", "").strip()
+    if data_dir_text:
+        data_dir = Path(data_dir_text)
+    else:
+        project_root = Path(__file__).resolve().parents[2]
+        candidates = [project_root / "Data" / "raw", project_root / "data" / "raw",
+                      project_root / "Data", project_root / "data"]
+        data_dir = next((path for path in candidates if path.is_dir() and
+                         {p.name.lower() for p in path.iterdir() if p.is_dir()} >= {"negative", "positive"}), None)
+    if data_dir is None or not data_dir.is_dir():
+        raise SystemExit("Dataset not found. Put Negative/ and Positive/ inside the project's Data/raw folder, or run from the dashboard.")
     # Find the two class folders used by this dataset.
     class_dirs = {
         p.name.lower(): p for p in data_dir.iterdir() if p.is_dir()
@@ -20,7 +28,7 @@ def main():
     if not {"negative", "positive"}.issubset(class_dirs):
         raise SystemExit(f"Expected Negative/ and Positive/ folders directly inside {data_dir}")
     # Store graphs in this run's output folder.
-    out = Path(os.environ["CRACK_OUTPUT_DIR"])
+    out = Path(os.environ.get("CRACK_OUTPUT_DIR", Path(__file__).resolve().parent / "runs"))
     out.mkdir(parents=True, exist_ok=True)
     counts, samples = {}, {}
     # Count images in each class and keep up to four examples.
