@@ -163,12 +163,23 @@ def _run_epoch(model, loader, loss_fn, device, optimizer=None):
 def run_model(kind):
     # Get dataset and output folders from the dashboard settings.
     data_dir_text = os.environ.get("CRACK_DATA_DIR", "").strip()
-    if not data_dir_text:
-        raise SystemExit("Set the dataset folder in the dashboard. It must contain Negative/ and Positive/.")
-    data_dir = Path(data_dir_text)
+    if data_dir_text:
+        data_dir = Path(data_dir_text)
+    else:
+        # Direct PyCharm runs use the project's usual extracted-data folder.
+        candidates = [ROOT / "Data" / "raw", ROOT / "data" / "raw", ROOT / "Data", ROOT / "data"]
+        data_dir = next((path for path in candidates if path.is_dir() and
+                         {p.name.lower() for p in path.iterdir() if p.is_dir()} >= {"negative", "positive"}), None)
+        if data_dir is None:
+            raise SystemExit("Dataset not found. Put Negative/ and Positive/ inside the project's Data/raw folder, or run from the dashboard.")
     if not data_dir.is_dir():
         raise SystemExit(f"Dataset folder not found: {data_dir}")
-    out_dir = Path(os.environ["CRACK_OUTPUT_DIR"])
+    try:
+        _image_folders(data_dir)
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    # Direct runs save results in the version's runs folder; dashboard supplies its own output folder.
+    out_dir = Path(os.environ.get("CRACK_OUTPUT_DIR", ROOT / "runs" / kind))
     out_dir.mkdir(parents=True, exist_ok=True)
     seed = int(os.environ.get("CRACK_SEED", "42"))
     random.seed(seed)
