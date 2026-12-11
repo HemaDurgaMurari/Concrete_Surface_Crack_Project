@@ -20,6 +20,7 @@ The local dashboard shows the selected version's files on the left, source code 
 5. For data exploration, ANN, CNN, RNN, LSTM, and GRU, select the extracted dataset root. It must directly contain `Negative/` and `Positive/` folders.
 6. Click Run. Console output, metrics, and graphs appear on the page.
 
-`Version 2/` through `Version 4/` each contain their own `_vision_runner.py`, so the files in a version can run together. Version 4 recurrent models read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series examples.
+Each program shown in the Version 4 dashboard contains its own data-loading, model, training, evaluation and plotting code, following the classroom examples. The RNN, LSTM and GRU read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series example.
 
 The dataset ZIP contains 40,000 JPG images: 20,000 Negative and 20,000 Positive. In the laptop project, it is extracted under `Data/raw/`; the dashboard detects this path automatically. The `Data/` folder is ignored by Git, so dataset images are not copied to GitHub. If you clone this repository on another computer, download the dataset archive and extract it so `Data/raw/Negative/` and `Data/raw/Positive/` exist. The virtual environment is also not included. Pretrained CNN weights are optional and may require an internet connection on first use.
+

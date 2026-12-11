@@ -1,4 +1,4 @@
-"""Local dashboard for the four project versions."""
+"""Local dashboard for the consolidated Version 4 project."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -20,7 +20,7 @@ JOBS_LOCK = threading.Lock()
 
 
 def add_program(version, folder, filename, relative_path, *, needs_data=False,
-                epochs=5, description, shared_runner=False):
+                epochs=5, description):
     program_id = f"{version.lower().replace(' ', '')}_{folder.lower().replace(' ', '_')}_{filename[:-3]}"
     PROGRAMS[program_id] = {
         "version": version,
@@ -30,33 +30,7 @@ def add_program(version, folder, filename, relative_path, *, needs_data=False,
         "needs_data": needs_data,
         "epochs": epochs,
         "description": description,
-        "shared_runner": shared_runner,
     }
-
-
-for version in ("Version 1", "Version 2", "Version 3"):
-    add_program(version, "Perceptron", "OR.py", "Perceptron/OR.py",
-                epochs=30, description="Single-layer perceptron learns the OR truth table.")
-    add_program(version, "Perceptron", "AND.py", "Perceptron/AND.py",
-                epochs=30, description="Single-layer perceptron learns the AND truth table.")
-    add_program(version, "MLP", "XOR.py", "MLP/XOR.py",
-                epochs=3000, description="A multilayer perceptron learns XOR, which a single perceptron cannot separate.")
-
-for version in ("Version 2", "Version 3"):
-    add_program(version, "Data Exploration", "data_exploration.py",
-                "Data Exploration/data_exploration.py", needs_data=True, epochs=1,
-                description="Counts Negative/Positive images and plots example dataset images.")
-    add_program(version, "ANN", "ann_crack.py", "ANN/ann_crack.py",
-                needs_data=True, epochs=5, shared_runner=True,
-                description="Trains a fully-connected ANN crack classifier with ReLU hidden layers.")
-
-for filename, folder_name, description in (
-    ("resnet.py", "resnet", "Trains ResNet-18 for concrete-crack classification."),
-    ("efficientnet.py", "efficientnet", "Trains EfficientNet-B0 for concrete-crack classification."),
-    ("convnext.py", "convnext", "Trains ConvNeXt-Tiny for concrete-crack classification."),
-):
-    add_program("Version 3", "CNN", filename, f"CNN/{filename}",
-                needs_data=True, epochs=5, shared_runner=True, description=description)
 
 
 for version in ("Version 4",):
@@ -70,17 +44,16 @@ for version in ("Version 4",):
                 "Data Exploration/data_exploration.py", needs_data=True, epochs=1,
                 description="Counts Negative/Positive images and plots sample images.")
     add_program(version, "ANN", "ann_crack.py", "ANN/ann_crack.py",
-                needs_data=True, epochs=5, shared_runner=True,
-                description="Trains a fully-connected ANN crack classifier.")
+                needs_data=True, epochs=5,
+                description="Trains a fully-connected ANN crack classifier with ReLU hidden layers.")
 
-for filename, folder_name, description in (
-    ("resnet.py", "resnet", "Trains ResNet-18 for concrete-crack classification."),
-    ("efficientnet.py", "efficientnet", "Trains EfficientNet-B0 for concrete-crack classification."),
-    ("convnext.py", "convnext", "Trains ConvNeXt-Tiny for concrete-crack classification."),
+for filename, description in (
+    ("resnet.py", "Trains ResNet-18 for concrete-crack classification."),
+    ("efficientnet.py", "Trains EfficientNet-B0 for concrete-crack classification."),
+    ("convnext.py", "Trains ConvNeXt-Tiny for concrete-crack classification."),
 ):
-    for version in ("Version 3", "Version 4"):
-        add_program(version, "CNN", filename, f"CNN/{filename}",
-                    needs_data=True, epochs=5, shared_runner=True, description=description)
+    add_program("Version 4", "CNN", filename, f"CNN/{filename}",
+                needs_data=True, epochs=5, description=description)
 
 for model_name, description in (
     ("RNN", "Uses image rows as a sequence with a simple RNN."),
@@ -88,7 +61,7 @@ for model_name, description in (
     ("GRU", "Uses GRU update/reset gates across image rows."),
 ):
     add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
-                needs_data=True, epochs=5, shared_runner=True, description=description)
+                needs_data=True, epochs=5, description=description)
 
 def has_classes(path):
     path = Path(path)
@@ -166,18 +139,8 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, OSError) as exc:
                 self.send_json({"error": f"Could not read source file: {exc}"}, 500)
                 return
-            display_path = program["path"]
-            if program["shared_runner"]:
-                shared_path = (ROOT / program["version"] / "_vision_runner.py").resolve()
-                try:
-                    shared_path.relative_to(ROOT.resolve())
-                    shared_code = shared_path.read_text(encoding="utf-8-sig")
-                    code += "\n\n# ===== Shared ANN/CNN training implementation =====\n\n" + shared_code
-                    display_path += f" + {program['version']}/_vision_runner.py"
-                except (ValueError, OSError) as exc:
-                    self.send_json({"error": f"Could not read shared implementation: {exc}"}, 500)
-                    return
-            self.send_json({"filename": program["label"], "path": display_path, "code": code})
+            # Show the complete selected program file, matching its PyCharm source.
+            self.send_json({"filename": program["label"], "path": program["path"], "code": code})
         elif parsed.path == "/api/config":
             versions = {}
             for program_id, program in PROGRAMS.items():
