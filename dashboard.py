@@ -7,7 +7,9 @@ import os
 import subprocess
 import sys
 import threading
+import urllib.request
 import uuid
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 OUTPUTS_DIR = ROOT / "dashboard_runs"
@@ -15,6 +17,10 @@ PROJECT_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
 # Use Render's public interface/port when deployed; keep localhost for PyCharm.
 HOST = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
 PORT = int(os.environ.get("PORT", "8767"))
+DATASET_URL = os.environ.get("CRACK_DATASET_URL", "").strip()
+DATASET_DIR = ROOT / "Data" / "raw"
+DATASET_ARCHIVE = ROOT / "Data" / "concrete_cracks.zip"
+DATASET_LOCK = threading.Lock()
 PROGRAMS = {}
 JOBS = {}
 JOBS_LOCK = threading.Lock()
@@ -84,6 +90,62 @@ def find_dataset():
     return ""
 
 
+def append_job_output(job_id, text):
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job is not None:
+            job["output"] = (job["output"] + text)[-30000:]
+
+
+def ensure_remote_dataset(job_id):
+    with DATASET_LOCK:
+        if has_classes(DATASET_DIR):
+            return str(DATASET_DIR)
+        if not DATASET_URL:
+            raise RuntimeError("No server dataset URL is configured.")
+
+        DATASET_DIR.parent.mkdir(parents=True, exist_ok=True)
+        partial = DATASET_ARCHIVE.with_suffix(".zip.part")
+        if not DATASET_ARCHIVE.is_file():
+            append_job_output(job_id, "Downloading public crack dataset from Hugging Face...\\n")
+            downloaded = 0
+            last_report = 0
+            try:
+                with urllib.request.urlopen(DATASET_URL, timeout=60) as response, partial.open("wb") as output:
+                    total = int(response.headers.get("Content-Length", "0") or 0)
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        output.write(chunk)
+                        downloaded += len(chunk)
+                        if downloaded - last_report >= 25 * 1024 * 1024:
+                            if total:
+                                progress = f"{downloaded * 100 // total}% ({downloaded // (1024 * 1024)} MB)\\n"
+                            else:
+                                progress = f"{downloaded // (1024 * 1024)} MB downloaded\\n"
+                            append_job_output(job_id, progress)
+                            last_report = downloaded
+                os.replace(partial, DATASET_ARCHIVE)
+            except Exception:
+                partial.unlink(missing_ok=True)
+                raise
+
+        append_job_output(job_id, "Extracting dataset archive...\\n")
+        extraction_root = DATASET_DIR.parent.resolve()
+        with zipfile.ZipFile(DATASET_ARCHIVE) as archive:
+            for info in archive.infolist():
+                member = Path(info.filename)
+                if member.is_absolute() or ".." in member.parts:
+                    raise RuntimeError("Dataset archive contains an invalid path.")
+                (extraction_root / member).resolve().relative_to(extraction_root)
+            archive.extractall(extraction_root)
+        if not has_classes(DATASET_DIR):
+            raise RuntimeError("Downloaded archive does not contain raw/Negative and raw/Positive folders.")
+        append_job_output(job_id, "Dataset ready.\\n")
+        return str(DATASET_DIR)
+
+
 def collect_output(job):
     out_dir = Path(job["output_dir"])
     if not out_dir.is_dir():
@@ -105,6 +167,41 @@ def run_reader(job_id, process):
             if job is not None:
                 job["returncode"] = code
                 job["status"] = "completed" if code == 0 else "error"
+
+
+def launch_program(job_id, program, payload, data_dir, out_dir):
+    try:
+        if program["needs_data"] and not has_classes(data_dir):
+            data_dir = ensure_remote_dataset(job_id)
+
+        env = os.environ.copy()
+        # Keep the child on the project's Python environment.
+        env.pop("PYTHONHOME", None)
+        env.pop("PYTHONPATH", None)
+        env["PYTHONUNBUFFERED"] = "1"
+        env["CRACK_OUTPUT_DIR"] = str(out_dir)
+        env["CRACK_DATA_DIR"] = data_dir
+        epochs = payload.get("epochs", program["epochs"])
+        env["CRACK_EPOCHS"] = str(max(1, min(int(epochs), 10000)))
+        env["CRACK_MAX_PER_CLASS"] = str(max(1, min(int(payload.get("max_per_class", 1000)), 20000)))
+        env["CRACK_BATCH_SIZE"] = str(max(1, min(int(payload.get("batch_size", 32)), 256)))
+        env["CRACK_PRETRAINED"] = "1" if payload.get("pretrained") else "0"
+        script = ROOT / program["path"]
+        python_executable = PROJECT_PYTHON if PROJECT_PYTHON.is_file() else Path(sys.executable)
+        append_job_output(job_id, f"Launching with project Python: {python_executable}\\nRunning {program['label']}...\\n")
+        process = subprocess.Popen(
+            [str(python_executable), "-E", str(script)], cwd=ROOT, env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace", bufsize=1,
+        )
+        run_reader(job_id, process)
+    except Exception as exc:
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if job is not None:
+                job["output"] = (job["output"] + f"\\nError: {exc}\\n")[-30000:]
+                job["returncode"] = 1
+                job["status"] = "error"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -155,7 +252,8 @@ class Handler(BaseHTTPRequestHandler):
                     "needs_data": program["needs_data"], "epochs": program["epochs"],
                 })
             self.send_json({"project": "Concrete Surface Crack Project",
-                            "versions": versions, "data_dir": find_dataset()})
+                            "versions": versions, "data_dir": find_dataset(),
+                            "server_managed_dataset": bool(DATASET_URL and not find_dataset())})
         elif parsed.path == "/api/job":
             query = parse_qs(parsed.query)
             job_id = query.get("id", [""])[0]
@@ -201,43 +299,26 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "Unknown program."}, 400)
             return
         data_dir = str(payload.get("data_dir", "")).strip()
-        if program["needs_data"] and not has_classes(data_dir):
-            self.send_json({"error": "Dataset folder must directly contain Negative and Positive folders.",
-                            "data_dir": data_dir}, 400)
+        if program["needs_data"] and not has_classes(data_dir) and not DATASET_URL:
+            self.send_json({"error": "Dataset folder must contain Negative and Positive folders, or set CRACK_DATASET_URL."},
+                            400)
             return
 
         job_id = uuid.uuid4().hex[:12]
         out_dir = OUTPUTS_DIR / job_id
         out_dir.mkdir(parents=True, exist_ok=True)
-        env = os.environ.copy()
-        # Do not let PyCharm's parent process override the child venv imports.
-        env.pop("PYTHONHOME", None)
-        env.pop("PYTHONPATH", None)
-        env["PYTHONUNBUFFERED"] = "1"
-        env["CRACK_OUTPUT_DIR"] = str(out_dir)
-        env["CRACK_DATA_DIR"] = data_dir
-        epochs = payload.get("epochs", program["epochs"])
-        env["CRACK_EPOCHS"] = str(max(1, min(int(epochs), 10000)))
-        env["CRACK_MAX_PER_CLASS"] = str(max(1, min(int(payload.get("max_per_class", 1000)), 20000)))
-        env["CRACK_BATCH_SIZE"] = str(max(1, min(int(payload.get("batch_size", 32)), 256)))
-        env["CRACK_PRETRAINED"] = "1" if payload.get("pretrained") else "0"
-        script = ROOT / program["path"]
-        # Run learning scripts with this project's environment and packages.
-        python_executable = PROJECT_PYTHON if PROJECT_PYTHON.is_file() else Path(sys.executable)
-        try:
-            process = subprocess.Popen(
-                [str(python_executable), "-E", str(script)], cwd=ROOT, env=env,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, encoding="utf-8", errors="replace", bufsize=1,
-            )
-        except OSError as exc:
-            self.send_json({"error": f"Could not start program: {exc}"}, 500)
-            return
         with JOBS_LOCK:
-            JOBS[job_id] = {"status": "running",
-                            "output": f"Launching with project Python: {python_executable}\nRunning {program['label']}...\n",
-                            "returncode": None, "output_dir": str(out_dir)}
-        threading.Thread(target=run_reader, args=(job_id, process), daemon=True).start()
+            JOBS[job_id] = {
+                "status": "running",
+                "output": "Preparing dataset and starting program...\\n",
+                "returncode": None,
+                "output_dir": str(out_dir),
+            }
+        threading.Thread(
+            target=launch_program,
+            args=(job_id, program, payload, data_dir, out_dir),
+            daemon=True,
+        ).start()
         self.send_json({"id": job_id, "status": "running"})
 
     def send_file(self, path, content_type):
