@@ -22,9 +22,9 @@ The local dashboard shows the selected version's files on the left, source code 
 
 ## Free Render demo
 
-The repository includes a `render.yaml` Blueprint for a free Render web service. The free service sleeps after 15 minutes without traffic and its local files are temporary. The dataset is not included in GitHub, so image-based models can display their code online but need a dataset installed on the server before they can train. Perceptron examples do not need the image dataset.
+The repository includes a `render.yaml` Blueprint for a free Render web service. The public 250 MB dataset archive is hosted separately on Hugging Face, not in GitHub. On Render, the dashboard downloads and extracts it automatically the first time an image-based model is run. The first run can take longer. Render's free filesystem is temporary, so the archive may be downloaded again after a restart or redeploy. Perceptron and XOR examples do not need image data.
 
 Each program shown in the Version 4 dashboard contains its own data-loading, model, training, evaluation and plotting code, following the classroom examples. The RNN, LSTM and GRU read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series example.
 
-The dataset ZIP contains 40,000 JPG images: 20,000 Negative and 20,000 Positive. In the laptop project, it is extracted under `Data/raw/`; the dashboard detects this path automatically. The `Data/` folder is ignored by Git, so dataset images are not copied to GitHub. If you clone this repository on another computer, download the dataset archive and extract it so `Data/raw/Negative/` and `Data/raw/Positive/` exist. The virtual environment is also not included. Pretrained CNN weights are optional and may require an internet connection on first use.
+The public archive is available at [Hugging Face](https://huggingface.co/datasets/murra2728/Concrete_Cracks). It contains 40,000 JPG images: 20,000 Negative and 20,000 Positive, stored in `raw/Negative/` and `raw/Positive/`. The laptop project keeps its original extracted copy under `Data/raw/`; `Data/` remains ignored by Git. Pretrained CNN weights are optional and may require an internet connection on first use.
 
