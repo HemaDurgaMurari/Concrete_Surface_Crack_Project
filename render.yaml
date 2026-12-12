@@ -9,3 +9,5 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.10
+      - key: CRACK_DATASET_URL
+        value: https://huggingface.co/datasets/murra2728/Concrete_Cracks/resolve/main/concrete_cracks.zip?download=true
