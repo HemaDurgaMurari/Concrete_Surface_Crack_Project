@@ -12,8 +12,9 @@ import uuid
 ROOT = Path(__file__).resolve().parent
 OUTPUTS_DIR = ROOT / "dashboard_runs"
 PROJECT_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
-# Use a fresh port so an older dashboard process cannot handle the browser requests.
-HOST, PORT = "127.0.0.1", 8767
+# Use Render's public interface/port when deployed; keep localhost for PyCharm.
+HOST = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+PORT = int(os.environ.get("PORT", "8767"))
 PROGRAMS = {}
 JOBS = {}
 JOBS_LOCK = threading.Lock()
