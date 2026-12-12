@@ -22,6 +22,8 @@ The local dashboard shows the selected version's files on the left, source code 
 
 ## Free Render demo
 
+[Deploy this project to Render](https://render.com/deploy?repo=https://github.com/HemaDurgaMurari/Concrete_Surface_Crack_Project)
+
 The repository includes a `render.yaml` Blueprint for a free Render web service. The public 250 MB dataset archive is hosted separately on Hugging Face, not in GitHub. On Render, the dashboard downloads and extracts it automatically the first time an image-based model is run. The first run can take longer. Render's free filesystem is temporary, so the archive may be downloaded again after a restart or redeploy. Perceptron and XOR examples do not need image data.
 
 Each program shown in the Version 4 dashboard contains its own data-loading, model, training, evaluation and plotting code, following the classroom examples. The RNN, LSTM and GRU read image rows as sequence steps. They classify crack images; they do not require the temperature CSV used in the classroom time-series example.
