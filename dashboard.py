@@ -107,7 +107,7 @@ def ensure_remote_dataset(job_id):
         DATASET_DIR.parent.mkdir(parents=True, exist_ok=True)
         partial = DATASET_ARCHIVE.with_suffix(".zip.part")
         if not DATASET_ARCHIVE.is_file():
-            append_job_output(job_id, "Downloading public crack dataset from Hugging Face...\\n")
+            append_job_output(job_id, "Downloading public crack dataset from Hugging Face...\n")
             downloaded = 0
             last_report = 0
             try:
@@ -121,9 +121,9 @@ def ensure_remote_dataset(job_id):
                         downloaded += len(chunk)
                         if downloaded - last_report >= 25 * 1024 * 1024:
                             if total:
-                                progress = f"{downloaded * 100 // total}% ({downloaded // (1024 * 1024)} MB)\\n"
+                                progress = f"{downloaded * 100 // total}% ({downloaded // (1024 * 1024)} MB)\n"
                             else:
-                                progress = f"{downloaded // (1024 * 1024)} MB downloaded\\n"
+                                progress = f"{downloaded // (1024 * 1024)} MB downloaded\n"
                             append_job_output(job_id, progress)
                             last_report = downloaded
                 os.replace(partial, DATASET_ARCHIVE)
@@ -131,7 +131,7 @@ def ensure_remote_dataset(job_id):
                 partial.unlink(missing_ok=True)
                 raise
 
-        append_job_output(job_id, "Extracting dataset archive...\\n")
+        append_job_output(job_id, "Extracting dataset archive...\n")
         extraction_root = DATASET_DIR.parent.resolve()
         with zipfile.ZipFile(DATASET_ARCHIVE) as archive:
             for info in archive.infolist():
@@ -142,7 +142,7 @@ def ensure_remote_dataset(job_id):
             archive.extractall(extraction_root)
         if not has_classes(DATASET_DIR):
             raise RuntimeError("Downloaded archive does not contain raw/Negative and raw/Positive folders.")
-        append_job_output(job_id, "Dataset ready.\\n")
+        append_job_output(job_id, "Dataset ready.\n")
         return str(DATASET_DIR)
 
 
@@ -188,7 +188,7 @@ def launch_program(job_id, program, payload, data_dir, out_dir):
         env["CRACK_PRETRAINED"] = "1" if payload.get("pretrained") else "0"
         script = ROOT / program["path"]
         python_executable = PROJECT_PYTHON if PROJECT_PYTHON.is_file() else Path(sys.executable)
-        append_job_output(job_id, f"Launching with project Python: {python_executable}\\nRunning {program['label']}...\\n")
+        append_job_output(job_id, f"Launching with project Python: {python_executable}\nRunning {program['label']}...\n")
         process = subprocess.Popen(
             [str(python_executable), "-E", str(script)], cwd=ROOT, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -199,7 +199,7 @@ def launch_program(job_id, program, payload, data_dir, out_dir):
         with JOBS_LOCK:
             job = JOBS.get(job_id)
             if job is not None:
-                job["output"] = (job["output"] + f"\\nError: {exc}\\n")[-30000:]
+                job["output"] = (job["output"] + f"\nError: {exc}\n")[-30000:]
                 job["returncode"] = 1
                 job["status"] = "error"
 
@@ -310,7 +310,7 @@ class Handler(BaseHTTPRequestHandler):
         with JOBS_LOCK:
             JOBS[job_id] = {
                 "status": "running",
-                "output": "Preparing dataset and starting program...\\n",
+                "output": "Preparing dataset and starting program...\n",
                 "returncode": None,
                 "output_dir": str(out_dir),
             }
