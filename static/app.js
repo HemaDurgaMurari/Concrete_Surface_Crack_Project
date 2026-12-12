@@ -3,6 +3,7 @@ const folderOrder = ["Perceptron", "MLP", "Data Exploration", "ANN", "CNN", "RNN
 let versions = {};
 let selectedProgram = null;
 let sourceRequest = 0;
+let serverManagedDataset = false;
 const byId = (id) => document.getElementById(id);
 
 async function initialize() {
@@ -11,6 +12,10 @@ async function initialize() {
   const config = await response.json();
   byId("project-name").textContent = config.project;
   versions = config.versions;
+  serverManagedDataset = Boolean(config.server_managed_dataset);
+  const hosted = !["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+  byId("deployment-badge").textContent = hosted ? "PUBLIC DEMO" : "LOCAL WORKSPACE";
+  byId("location-note").textContent = hosted ? "Runs on the hosted server" : "Runs on this computer";
   if (config.data_dir) byId("data-dir").value = config.data_dir;
   renderProgramTree();
   const first = versions["Version 4"]?.Perceptron?.[0] || versions["Version 1"]?.Perceptron?.[0];
@@ -87,7 +92,11 @@ function selectProgram(program) {
   byId("program-description").textContent = program.description;
   byId("data-requirement").textContent = program.needs_data ? "DATASET REQUIRED" : "DATA NOT REQUIRED";
   byId("data-requirement").classList.toggle("required", program.needs_data);
-  byId("data-dir").disabled = !program.needs_data;
+  byId("data-dir").disabled = !program.needs_data || serverManagedDataset;
+  byId("data-dir").placeholder = serverManagedDataset ? "Loaded automatically on the hosted server" : "Folder containing Negative and Positive";
+  document.querySelector(".path-hint").textContent = serverManagedDataset
+    ? "The public dataset downloads on the first image-model run."
+    : "Select the folder that directly contains both class folders.";
   byId("epochs").value = program.epochs;
   document.querySelector(".field-label").hidden = !program.needs_data;
   document.querySelector(".path-row").hidden = !program.needs_data;
@@ -103,7 +112,7 @@ function selectProgram(program) {
     byId("settings-description").textContent = "This logic-gate or XOR example runs without the crack dataset.";
   }
   byId("run-hint").textContent = program.needs_data
-    ? "Dataset folder must directly contain Negative and Positive folders."
+    ? (serverManagedDataset ? "The dataset downloads automatically on first use; that run may take longer." : "Dataset folder must directly contain Negative and Positive folders.")
     : "No dataset required for this example.";
   byId("source-code").textContent = "Loading source code...";
   byId("source-path").textContent = path.replaceAll(" / ", "/");
