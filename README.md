@@ -1,6 +1,6 @@
 # Concrete Surface Crack Project
 
-This repository preserves four versions for learning and comparison. Version 4 is the complete, standalone version: it includes the earlier perceptron, XOR, data exploration, ANN, and CNN programs, and adds RNN, LSTM, and GRU. The laptop copy can keep only `Version 4/`; GitHub retains `Version 1/` through `Version 4/`.
+This repository preserves five versions for learning and comparison. Version 4 is the complete, standalone version: it includes the earlier perceptron, XOR, data exploration, ANN, and CNN programs, and adds RNN, LSTM, and GRU. The laptop copy can keep only `Version 4/`; GitHub retains `Version 1/` through `Version 4/`.
 
 ## Version folders
 
@@ -8,6 +8,7 @@ This repository preserves four versions for learning and comparison. Version 4 i
 - `Version 2/`: Version 1 examples, data exploration, and an ANN crack classifier.
 - `Version 3/`: Version 2 examples plus ResNet-18, EfficientNet-B0, and ConvNeXt-Tiny.
 - `Version 4/`: all those programs in one version, plus RNN, LSTM, and GRU.
+- `Version 5/`: includes the earlier examples and adds a Vision Transformer for concrete crack classification. Its code builds patch embeddings, multi-head attention, feed-forward layers and layer normalization from scratch in PyTorch.
 
 The local dashboard shows the selected version's files on the left, source code on the right, and run output and graphs below.
 
@@ -17,7 +18,7 @@ The local dashboard shows the selected version's files on the left, source code 
 2. Install dependencies with `python -m pip install -r requirements.txt`.
 3. Run `dashboard.py` and open `http://127.0.0.1:8767/`.
 4. Select a program from the left menu. OR, AND, and XOR do not need images.
-5. For data exploration, ANN, CNN, RNN, LSTM, and GRU, select the extracted dataset root. It must directly contain `Negative/` and `Positive/` folders.
+5. For data exploration, ANN, CNN, RNN, LSTM, GRU, and Transformer, select the extracted dataset root. It must directly contain `Negative/` and `Positive/` folders.
 6. Click Run. Console output, metrics, and graphs appear on the page.
 
 ## Free Render demo

@@ -1,4 +1,4 @@
-"""Local dashboard for the consolidated Version 4 project."""
+"""Dashboard for the concrete crack project versions."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -40,7 +40,7 @@ def add_program(version, folder, filename, relative_path, *, needs_data=False,
     }
 
 
-for version in ("Version 4",):
+for version in ("Version 4", "Version 5"):
     add_program(version, "Perceptron", "OR.py", "Perceptron/OR.py",
                 epochs=30, description="Single-layer perceptron learns the OR truth table.")
     add_program(version, "Perceptron", "AND.py", "Perceptron/AND.py",
@@ -69,6 +69,23 @@ for model_name, description in (
 ):
     add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
                 needs_data=True, epochs=5, description=description)
+
+for filename, description in (
+    ("resnet.py", "Trains ResNet-18 for concrete-crack classification."),
+    ("efficientnet.py", "Trains EfficientNet-B0 for concrete-crack classification."),
+    ("convnext.py", "Trains ConvNeXt-Tiny for concrete-crack classification."),
+):
+    add_program("Version 5", "CNN", filename, f"CNN/{filename}",
+                needs_data=True, epochs=5, description=description)
+
+for model_name in ("RNN", "LSTM", "GRU"):
+    add_program("Version 5", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
+                needs_data=True, epochs=5, description=f"Trains {model_name} on concrete image rows.")
+
+add_program("Version 5", "Transformer", "transformer.py", "Transformer/transformer.py",
+            needs_data=True, epochs=5,
+            description="Classifies concrete images using patch embeddings and self-attention.")
+
 
 def has_classes(path):
     path = Path(path)

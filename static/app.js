@@ -1,5 +1,5 @@
-const versionOrder = ["Version 1", "Version 2", "Version 3", "Version 4"];
-const folderOrder = ["Perceptron", "MLP", "Data Exploration", "ANN", "CNN", "RNN"];
+const versionOrder = ["Version 1", "Version 2", "Version 3", "Version 4", "Version 5"];
+const folderOrder = ["Perceptron", "MLP", "Data Exploration", "ANN", "CNN", "RNN", "Transformer"];
 let versions = {};
 let selectedProgram = null;
 let sourceRequest = 0;
@@ -18,7 +18,7 @@ async function initialize() {
   byId("location-note").textContent = hosted ? "Runs on the hosted server" : "Runs on this computer";
   if (config.data_dir) byId("data-dir").value = config.data_dir;
   renderProgramTree();
-  const first = versions["Version 4"]?.Perceptron?.[0] || versions["Version 1"]?.Perceptron?.[0];
+  const first = versions["Version 5"]?.Transformer?.[0] || versions["Version 4"]?.Perceptron?.[0] || versions["Version 1"]?.Perceptron?.[0];
   if (first) selectProgram(first);
 }
 
