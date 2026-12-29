@@ -1,4 +1,4 @@
-"""Local dashboard for the consolidated Version 4 project."""
+"""Local dashboard for the consolidated Version 5 project."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -40,7 +40,7 @@ def add_program(version, folder, filename, relative_path, *, needs_data=False,
     }
 
 
-for version in ("Version 4",):
+for version in ("Version 5",):
     add_program(version, "Perceptron", "OR.py", "Perceptron/OR.py",
                 epochs=30, description="Single-layer perceptron learns the OR truth table.")
     add_program(version, "Perceptron", "AND.py", "Perceptron/AND.py",
@@ -59,7 +59,7 @@ for filename, description in (
     ("efficientnet.py", "Trains EfficientNet-B0 for concrete-crack classification."),
     ("convnext.py", "Trains ConvNeXt-Tiny for concrete-crack classification."),
 ):
-    add_program("Version 4", "CNN", filename, f"CNN/{filename}",
+    add_program("Version 5", "CNN", filename, f"CNN/{filename}",
                 needs_data=True, epochs=5, description=description)
 
 for model_name, description in (
@@ -67,7 +67,7 @@ for model_name, description in (
     ("LSTM", "Uses LSTM memory gates across image rows."),
     ("GRU", "Uses GRU update/reset gates across image rows."),
 ):
-    add_program("Version 4", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
+    add_program("Version 5", "RNN", f"{model_name}.py", f"RNN/{model_name}.py",
                 needs_data=True, epochs=5, description=description)
 
 def has_classes(path):
@@ -224,6 +224,12 @@ class Handler(BaseHTTPRequestHandler):
             name = Path(parsed.path).name
             mime = "text/css; charset=utf-8" if name.endswith(".css") else "text/javascript; charset=utf-8"
             self.send_file(ROOT / "static" / name, mime)
+        elif parsed.path in ("/static/exploration/info.json",
+                             "/static/exploration/class_counts.png",
+                             "/static/exploration/sample_images.png"):
+            name = Path(parsed.path).name
+            mime = "application/json; charset=utf-8" if name.endswith(".json") else "image/png"
+            self.send_file(ROOT / "static" / "exploration" / name, mime)
         elif parsed.path == "/api/source":
             query = parse_qs(parsed.query)
             program = PROGRAMS.get(query.get("id", [""])[0])
@@ -336,6 +342,10 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Dashboard: http://{HOST}:{PORT}")
     print("Stop the local dashboard with Ctrl+C.")
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"Dashboard: http://127.0.0.1:{PORT}/", flush=True)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()

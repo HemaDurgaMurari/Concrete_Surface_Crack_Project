@@ -3,70 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Concrete Surface Crack Project - Versions 1, 2, 3 and 4</title>
+  <title>Concrete Surface Crack Project</title>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="blueprint-grid" aria-hidden="true"></div>
+  <div class="shell">
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">CC</div>
-        <div><div class="brand-name">Deep Learning Lab</div><div class="brand-subtitle">Concrete Crack Models</div></div>
-      </div>
-      <div class="sidebar-label">PROJECT</div>
-      <div class="project-row"><span class="folder-icon">▣</span><span id="project-name">Project</span></div>
-      <div class="sidebar-label programs-label">PROGRAMS</div>
-      <nav id="program-tree" class="program-tree"></nav>
-      <div class="sidebar-footer"><span class="local-dot"></span><span id="location-note">Runs on this computer</span></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 32V17l10-6v21M15 32V6l13 5v21M28 32V18l7 4v10M3 33h34M19 12h5m-5 6h5m-5 6h5"/></svg></div><div><strong>Crack Lab</strong><small>Structural inspection workspace</small></div></div>
+      <div class="nav-label">PROJECT</div>
+      <div class="project-name">Concrete Surface Crack Project</div>
+      <div class="nav-label">MODEL LIBRARY</div>
+      <nav id="model-list" aria-label="Model library"></nav>
+      <div class="sidebar-foot"><span class="dot"></span> Local Python workspace</div>
     </aside>
-    <main class="main">
-      <header class="topbar">
-        <div class="breadcrumbs"><span>Project</span><span class="crumb-sep">/</span><strong id="breadcrumb">Perceptron / OR.py</strong></div>
-        <div id="deployment-badge" class="local-badge"><span class="local-dot"></span>LOCAL WORKSPACE</div>
-      </header>
+    <main>
+      <header class="topbar"><span>Workspace <span class="slash">/</span> <b>Inspection dashboard</b></span><span class="badge"><i class="dot"></i> LOCAL SESSION</span></header>
       <div class="content">
-        <section class="intro">
-          <div class="eyebrow" id="program-eyebrow">VERSION 1 • PERCEPTRON</div>
-          <h1 id="program-title">OR Perceptron</h1>
-          <p id="program-description">Choose a program from the project folders.</p>
-        </section>
-        <section class="source-card">
-          <div class="source-header">
-            <div><h2>Selected program source</h2><p id="source-path">Choose a program to view its code.</p></div>
-            <button id="copy-source" class="copy-button" type="button">Copy code</button>
-          </div>
-          <pre class="source-code"><code id="source-code">Select a file on the left to display its full source here.</code></pre>
-        </section>
-        <section class="config-card">
-          <div class="section-head">
-            <div><h2>Run settings</h2><p id="settings-description">Dataset and training controls for the selected example.</p></div>
-            <div id="data-requirement" class="requirement-pill">DATA NOT REQUIRED</div>
-          </div>
-          <label class="field-label" for="data-dir">Dataset folder</label>
-          <div class="path-row">
-            <input id="data-dir" type="text" placeholder="Folder containing Negative and Positive">
-            <span class="path-hint">Select the folder that directly contains both class folders.</span>
-          </div>
-          <div class="setting-grid">
-            <label class="setting"><span>Epochs</span><input id="epochs" type="number" min="1" max="10000" value="5"></label>
-            <label class="setting"><span>Images per class</span><input id="max-per-class" type="number" min="1" max="20000" value="1000"><small>1,000 each = 5% of this dataset</small></label>
-            <label class="setting"><span>Batch size</span><input id="batch-size" type="number" min="1" max="256" value="32"></label>
-            <label class="check-setting"><input id="pretrained" type="checkbox"><span><strong>Pretrained weights</strong><small>Downloads weights for ResNet/EfficientNet/ConvNeXt</small></span></label>
-          </div>
-          <div class="run-row">
-            <button id="run-button" class="run-button"><span class="play-icon">▶</span> Run selected program</button>
-            <span id="run-hint" class="run-hint">Choose a program from the left panel.</span>
+        <section class="hero">
+          <div class="hero-copy"><div class="eyebrow">STRUCTURAL INSPECTION / AI LAB</div><h1>Concrete crack analysis</h1><p>Explore concrete surface data and run classification models in your local Python workspace.</p></div>
+          <div class="inspection-drawing" aria-hidden="true">
+            <svg viewBox="0 0 240 170" role="presentation">
+              <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#758187" stroke-width="1" opacity=".35"/></pattern></defs>
+              <path class="slab-top" d="M26 58l112-31 77 29-113 36z"/>
+              <path class="slab-side" d="M26 58v32l76 35V92z"/>
+              <path class="slab-front" d="M102 92l113-36v31l-113 38z"/>
+              <path d="M26 58l112-31 77 29-113 36z" fill="url(#hatch)"/>
+              <path class="crack" d="M147 32l-12 14 8 9-21 12 5 9-17 15-3 15 6 8M135 46l-17 2-9 9m13 10 18 2 9-6"/>
+              <path class="measure" d="M24 109l73 34m-72-40-3 12m75 22-3 12M112 144l104-35m-105 29 4 12m101-47 4 12"/>
+              <circle cx="142" cy="55" r="19" class="scan"/>
+            </svg>
+            <span>CONCRETE SURFACE / SCAN</span>
           </div>
         </section>
-        <section class="output-card">
-          <div class="output-header">
-            <div><h2>Program output</h2><p id="output-subtitle">Console text and graphs will appear here.</p></div>
-            <div id="status-pill" class="status-pill idle"><span class="status-dot"></span><span id="status-text">READY</span></div>
+        <section id="settings-panel" class="panel settings">
+          <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURE</div><h2 id="model-title">Select a model</h2><p id="model-description">Choose a program from the model library.</p></div><span id="data-badge" class="badge">READY</span></div>
+          <div id="dataset-field" class="field"><label for="data-dir">Dataset folder</label><input id="data-dir" placeholder="Path containing Negative and Positive"><small>Use the folder directly containing Negative and Positive.</small></div>
+          <div id="training-fields" class="fields">
+            <div class="field"><label for="epochs">Epochs</label><input id="epochs" type="number" min="1" max="10000" value="5"></div>
+            <div class="field"><label for="max-per-class">Images per class</label><input id="max-per-class" type="number" min="5" max="20000" value="1000"></div>
+            <div class="field"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="256" value="32"></div>
           </div>
-          <pre id="console-output" class="console-output">Select a program on the left, then click Run selected program.</pre>
+          <label id="pretrained-field" class="check"><input id="pretrained" type="checkbox"> Use pretrained weights</label>
+          <div class="actions"><button id="run-button" disabled><span aria-hidden="true">▶</span> Run model</button><span id="run-hint" role="status">Choose a model to begin.</span></div>
+        </section>
+        <section class="panel results">
+          <div class="panel-head"><div><div class="eyebrow" id="results-label">02 / RESULTS</div><h2 id="results-title">Run output</h2><p id="output-subtitle">Console output and related graphs appear here.</p></div><span id="status" class="badge" role="status">IDLE</span></div>
+          <pre id="console-output" aria-live="polite">Waiting for a model run.</pre>
           <div id="artifacts" class="artifacts"></div>
         </section>
-        <footer class="page-note">Educational project demo only. Predictions are not a structural safety inspection.</footer>
+        <footer>Concrete Surface Crack Project <span>•</span> 2601240019-Murari (KL university)
+          <a href="https://github.com/HemaDurgaMurari/Concrete_Surface_Crack_Project" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </footer>
       </div>
     </main>
   </div>
